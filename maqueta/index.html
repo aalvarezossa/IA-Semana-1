@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ribbonflora | Maqueta de experiencia de usuario</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">R</span><div><b>Ribbonflora</b><small>Asistente con IA</small></div></div>
+      <button class="new-chat" id="newChat">＋ Nueva conversación</button>
+      <p class="label">RECIENTES</p>
+      <button class="recent" id="recentItem">◷ <span>Consulta sobre sesiones</span></button>
+      <div class="side-note">🔒 <span>Evita compartir datos personales o información confidencial.</span></div>
+    </aside>
+    <main>
+      <header><span class="mobile-brand">R <b>Ribbonflora</b></span><span class="ai-badge">● Asistente con IA</span></header>
+      <section class="content">
+        <div class="intro" id="intro">
+          <div class="flower">✿</div>
+          <p class="kicker">ASISTENTE DE INFORMACIÓN</p>
+          <h1>¿En qué te ayudo hoy?</h1>
+          <p>Soy Ribbonflora, un asistente de IA. Respondo con base en documentos oficiales.</p>
+          <div class="prompts">
+            <button data-question="¿Cuándo es la sesión de IA?">¿Cuándo es la sesión de IA?</button>
+            <button data-question="¿Dónde se publica la agenda?">¿Dónde se publica la agenda?</button>
+            <button data-question="¿Cómo me inscribo a un taller?">¿Cómo me inscribo a un taller?</button>
+          </div>
+        </div>
+        <div id="thread" class="thread" aria-live="polite"></div>
+        <div class="composer-area">
+          <div class="limits">ⓘ Ribbonflora es una IA y puede cometer errores. Revisa siempre la fuente. No compartas datos personales.</div>
+          <div class="composer"><textarea id="question" rows="1" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta"></textarea><button id="send" aria-label="Enviar">➤</button></div>
+          <div class="under"><span>Verifica fechas, requisitos y demás información importante.</span><button id="human">Hablar con una persona</button></div>
+          <div class="demo"><span>Demostración de estados:</span><button id="showError">Simular un error del servicio</button></div>
+        </div>
+      </section>
+      <footer>Ribbonflora · Maqueta navegable de experiencia de usuario</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+<script>
+const intro=document.getElementById('intro'), thread=document.getElementById('thread');
+const input=document.getElementById('question'), toast=document.getElementById('toast');
+function notify(t){toast.textContent=t;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3200)}
+function bubble(who,text,cls=''){const el=document.createElement('article');el.className='bubble '+cls;const b=document.createElement('b');b.textContent=who;const p=document.createElement('p');p.textContent=text;el.append(b,p);thread.append(el);thread.scrollTop=thread.scrollHeight;return el}
+function answer(){const el=document.createElement('article');el.className='bubble assistant';el.innerHTML='<b>Ribbonflora</b><p>No puedo confirmar una fecha o un requisito sin consultar el documento institucional vigente. Para evitar darte información incorrecta, revisa la publicación oficial o solicita ayuda a una persona del equipo.</p><div class="source"><b>Fuente</b><span>Documento oficial de programación — agrega aquí el enlace verificado antes de publicar esta respuesta.</span></div><small>Ejemplo de respuesta: la referencia es un marcador y debe sustituirse por la fuente real.</small>';thread.append(el);thread.scrollTop=thread.scrollHeight}
+function send(q=input.value.trim()){if(!q){notify('Escribe una pregunta antes de enviar.');return}intro.hidden=true;bubble('Tú',q,'user');input.value='';const wait=bubble('Ribbonflora','Consultando la información…','loading');setTimeout(()=>{wait.remove();answer()},900)}
+document.getElementById('send').onclick=()=>send();
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+document.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>send(b.dataset.question));
+document.getElementById('newChat').onclick=()=>{thread.innerHTML='';intro.hidden=false;notify('Nueva conversación iniciada.')};
+document.getElementById('recentItem').onclick=()=>notify('La conversación reciente es un ejemplo visual de esta maqueta.');
+document.getElementById('showError').onclick=()=>{intro.hidden=true;const el=bubble('Ribbonflora','No pude completar la respuesta por un problema temporal del servicio. Inténtalo de nuevo en unos momentos.','error');const retry=document.createElement('button');retry.className='retry';retry.textContent='Intentar de nuevo';retry.onclick=()=>{el.remove();send('Reintentar consulta')};el.append(retry)};
+document.getElementById('human').onclick=()=>notify('Canal pendiente: configura aquí el correo, teléfono o formulario oficial de atención humana.');
+</script>
+</body></html>
